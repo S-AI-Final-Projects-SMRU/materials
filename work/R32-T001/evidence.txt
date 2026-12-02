@@ -1,0 +1,347 @@
+=== R32-T001 Execution Evidence ===
+
+--- Environment & Versions ---
+$ python3 --version
+Python 3.14.5
+$ python3 -c 'import unittest; print("unittest (stdlib)", unittest.__file__)'
+unittest (stdlib) /Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/__init__.py
+$ /tmp/r32_t001_ruff_venv/bin/python -m ruff --version
+ruff 0.14.1
+$ git --version
+git version 2.54.0 (Apple Git-157)
+$ git rev-parse HEAD
+e95c6b405bee86450df971c3aa04d0f2db221a07
+$ git branch --show-current
+R32-T001
+
+--- Explicit Expected vs. Actual Fixture Verification ---
+PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+from contextlib import redirect_stdout
+import importlib.util
+import io
+
+spec = importlib.util.spec_from_file_location(
+    "r32_test_car", "work/R32-T001/test_car.py"
+)
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+vehicles = mod.vehicles
+Car = vehicles.Car
+
+with redirect_stdout(io.StringIO()) as b1:
+    c1 = Car()
+print(
+    "Fixture 1 (Smallest construction)  | Input: Car() | "
+    f"Expected: attrs={{}}, stdout='' | "
+    f"Actual: attrs={dict(c1.__dict__)!r}, stdout={b1.getvalue()!r}"
+)
+
+with redirect_stdout(io.StringIO()) as b2:
+    r2 = Car().start()
+print(
+    "Fixture 2 (Smallest operation)     | Input: Car().start() | "
+    "Expected: ret=None, stdout='The car is starting\\n' | "
+    f"Actual: ret={r2!r}, stdout={b2.getvalue()!r}"
+)
+
+with redirect_stdout(io.StringIO()) as b3:
+    r3 = Car().drive()
+print(
+    "Fixture 3 (Single drive)           | Input: Car().drive() | "
+    "Expected: ret=None, stdout='The car is driving\\n' | "
+    f"Actual: ret={r3!r}, stdout={b3.getvalue()!r}"
+)
+
+with redirect_stdout(io.StringIO()) as b4:
+    r4 = Car().stop()
+print(
+    "Fixture 4 (Single stop)            | Input: Car().stop() | "
+    "Expected: ret=None, stdout='The car is stopping\\n' | "
+    f"Actual: ret={r4!r}, stdout={b4.getvalue()!r}"
+)
+
+c5 = Car()
+with redirect_stdout(io.StringIO()) as b5:
+    r5 = (c5.start(), c5.drive(), c5.stop())
+print(
+    "Fixture 5 (Ordinary sequence)      | Input: start(); drive(); stop() | "
+    "Expected: rets=(None, None, None), attrs={}, "
+    "stdout='The car is starting\\nThe car is driving\\nThe car is stopping\\n' | "
+    f"Actual: rets={r5!r}, attrs={dict(c5.__dict__)!r}, stdout={b5.getvalue()!r}"
+)
+
+c6 = Car()
+with redirect_stdout(io.StringIO()) as b6:
+    r6 = (c6.start(), c6.start())
+print(
+    "Fixture 6 (Repeated boundary)      | Input: start(); start() | "
+    "Expected: rets=(None, None), attrs={}, "
+    "stdout='The car is starting\\nThe car is starting\\n' | "
+    f"Actual: rets={r6!r}, attrs={dict(c6.__dict__)!r}, stdout={b6.getvalue()!r}"
+)
+
+print(
+    "Fixture 7 (Public export contract) | Input: vehicles.__all__ | "
+    f"Expected: ['Car', 'Truck'] | Actual: {vehicles.__all__!r}"
+)
+EOF
+Fixture 1 (Smallest construction)  | Input: Car() | Expected: attrs={}, stdout='' | Actual: attrs={}, stdout=''
+Fixture 2 (Smallest operation)     | Input: Car().start() | Expected: ret=None, stdout='The car is starting\n' | Actual: ret=None, stdout='The car is starting\n'
+Fixture 3 (Single drive)           | Input: Car().drive() | Expected: ret=None, stdout='The car is driving\n' | Actual: ret=None, stdout='The car is driving\n'
+Fixture 4 (Single stop)            | Input: Car().stop() | Expected: ret=None, stdout='The car is stopping\n' | Actual: ret=None, stdout='The car is stopping\n'
+Fixture 5 (Ordinary sequence)      | Input: start(); drive(); stop() | Expected: rets=(None, None, None), attrs={}, stdout='The car is starting\nThe car is driving\nThe car is stopping\n' | Actual: rets=(None, None, None), attrs={}, stdout='The car is starting\nThe car is driving\nThe car is stopping\n'
+Fixture 6 (Repeated boundary)      | Input: start(); start() | Expected: rets=(None, None), attrs={}, stdout='The car is starting\nThe car is starting\n' | Actual: rets=(None, None), attrs={}, stdout='The car is starting\nThe car is starting\n'
+Fixture 7 (Public export contract) | Input: vehicles.__all__ | Expected: ['Car', 'Truck'] | Actual: ['Car', 'Truck']
+EXIT_CODE=0
+
+--- Direct Unittest Execution ---
+$ python3 -m unittest -v work/R32-T001/test_car.py
+test_absence_of_instance_mutation (work.R32-T001.test_car.TestCarRegression.test_absence_of_instance_mutation)
+Verify calling Car methods does not mutate instance attributes. ... ok
+test_constructor_and_initial_state (work.R32-T001.test_car.TestCarRegression.test_constructor_and_initial_state)
+Verify Car() creates an instance with {} attrs and no stdout. ... ok
+test_drive_exact_output (work.R32-T001.test_car.TestCarRegression.test_drive_exact_output)
+Verify Car().drive() prints the exact expected driving line. ... ok
+test_explicit_return_values (work.R32-T001.test_car.TestCarRegression.test_explicit_return_values)
+Verify start(), drive(), and stop() each return None. ... ok
+test_ordinary_operation_sequence_and_output_order (work.R32-T001.test_car.TestCarRegression.test_ordinary_operation_sequence_and_output_order)
+Verify start -> drive -> stop sequence output, returns, and state. ... ok
+test_public_export_contract (work.R32-T001.test_car.TestCarRegression.test_public_export_contract)
+Verify Car is exported via __all__ and exposes expected methods. ... ok
+test_repeated_operation_boundary (work.R32-T001.test_car.TestCarRegression.test_repeated_operation_boundary)
+Verify calling start() twice repeats output without state change. ... ok
+test_start_exact_output (work.R32-T001.test_car.TestCarRegression.test_start_exact_output)
+Verify Car().start() prints the exact expected starting line. ... ok
+test_stop_exact_output (work.R32-T001.test_car.TestCarRegression.test_stop_exact_output)
+Verify Car().stop() prints the exact expected stopping line. ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK
+EXIT_CODE=0
+
+--- Required Check Runner (Passing Case) ---
+$ python3 work/R32-T001/check.py
+test_absence_of_instance_mutation (test_car.TestCarRegression.test_absence_of_instance_mutation)
+Verify calling Car methods does not mutate instance attributes. ... ok
+test_constructor_and_initial_state (test_car.TestCarRegression.test_constructor_and_initial_state)
+Verify Car() creates an instance with {} attrs and no stdout. ... ok
+test_drive_exact_output (test_car.TestCarRegression.test_drive_exact_output)
+Verify Car().drive() prints the exact expected driving line. ... ok
+test_explicit_return_values (test_car.TestCarRegression.test_explicit_return_values)
+Verify start(), drive(), and stop() each return None. ... ok
+test_ordinary_operation_sequence_and_output_order (test_car.TestCarRegression.test_ordinary_operation_sequence_and_output_order)
+Verify start -> drive -> stop sequence output, returns, and state. ... ok
+test_public_export_contract (test_car.TestCarRegression.test_public_export_contract)
+Verify Car is exported via __all__ and exposes expected methods. ... ok
+test_repeated_operation_boundary (test_car.TestCarRegression.test_repeated_operation_boundary)
+Verify calling start() twice repeats output without state change. ... ok
+test_start_exact_output (test_car.TestCarRegression.test_start_exact_output)
+Verify Car().start() prints the exact expected starting line. ... ok
+test_stop_exact_output (test_car.TestCarRegression.test_stop_exact_output)
+Verify Car().stop() prints the exact expected stopping line. ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK
+Summary: executed=9, failures=0, errors=0, skipped=0, exit_code=0
+EXIT_CODE=0
+
+--- Ruff 0.14.1 Verification ---
+$ python -m ruff check work/R32-T001
+All checks passed!
+EXIT_CODE=0
+$ python -m ruff format --check work/R32-T001
+2 files already formatted
+EXIT_CODE=0
+
+--- Directory CI Check (.github/workflows/dircheck.py) ---
+$ python3 .github/workflows/dircheck.py
+work: ensure folder name only uses lowercase letters, numbers, and hyphens
+work: no README.md found
+-----------------------
+Please ensure new sample projects are added using the correct
+folder structure:
+
+  * New files should go into a top-level subfolder, named after the
+    article slug (lowercase, dashes). For example: my-awesome-article/
+
+  * Top-level sample project folders should contain a README.md file.
+    For example: my-awesome-article/README.md
+
+This helps us keep the repo clean and easy to browse on GitHub.
+
+Thanks!
+
+EXIT_CODE=1
+
+--- Controlled Failure-Propagation Check (Isolated Temp Copy) ---
+$ (cd /tmp/r32_t001_failure_check && python3 work/R32-T001/check.py)
+test_absence_of_instance_mutation (test_car.TestCarRegression.test_absence_of_instance_mutation)
+Verify calling Car methods does not mutate instance attributes. ... ok
+test_constructor_and_initial_state (test_car.TestCarRegression.test_constructor_and_initial_state)
+Verify Car() creates an instance with {} attrs and no stdout. ... ok
+test_drive_exact_output (test_car.TestCarRegression.test_drive_exact_output)
+Verify Car().drive() prints the exact expected driving line. ... ok
+test_explicit_return_values (test_car.TestCarRegression.test_explicit_return_values)
+Verify start(), drive(), and stop() each return None. ... ok
+test_ordinary_operation_sequence_and_output_order (test_car.TestCarRegression.test_ordinary_operation_sequence_and_output_order)
+Verify start -> drive -> stop sequence output, returns, and state. ... FAIL
+test_public_export_contract (test_car.TestCarRegression.test_public_export_contract)
+Verify Car is exported via __all__ and exposes expected methods. ... ok
+test_repeated_operation_boundary (test_car.TestCarRegression.test_repeated_operation_boundary)
+Verify calling start() twice repeats output without state change. ... FAIL
+test_start_exact_output (test_car.TestCarRegression.test_start_exact_output)
+Verify Car().start() prints the exact expected starting line. ... FAIL
+test_stop_exact_output (test_car.TestCarRegression.test_stop_exact_output)
+Verify Car().stop() prints the exact expected stopping line. ... ok
+
+======================================================================
+FAIL: test_ordinary_operation_sequence_and_output_order (test_car.TestCarRegression.test_ordinary_operation_sequence_and_output_order)
+Verify start -> drive -> stop sequence output, returns, and state.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/r32_t001_failure_check/work/R32-T001/test_car.py", line 276, in test_ordinary_operation_sequence_and_output_order
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        actual_stdout,
+        ^^^^^^^^^^^^^^
+    ...<5 lines>...
+        ),
+        ^^
+    )
+    ^
+AssertionError: 'The car is idling\nThe car is driving\nThe car is stopping\n' != 'The car is starting\nThe car is driving\nThe car is stopping\n'
+- The car is idling
+?            ^^^
++ The car is starting
+?            ^^^^^
+  The car is driving
+  The car is stopping
+ : Input: car.start(); car.drive(); car.stop() | Expected stdout: 'The car is starting\nThe car is driving\nThe car is stopping\n' | Actual stdout: 'The car is idling\nThe car is driving\nThe car is stopping\n'
+
+======================================================================
+FAIL: test_repeated_operation_boundary (test_car.TestCarRegression.test_repeated_operation_boundary)
+Verify calling start() twice repeats output without state change.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/r32_t001_failure_check/work/R32-T001/test_car.py", line 327, in test_repeated_operation_boundary
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        actual_stdout,
+        ^^^^^^^^^^^^^^
+    ...<5 lines>...
+        ),
+        ^^
+    )
+    ^
+AssertionError: 'The car is idling\nThe car is idling\n' != 'The car is starting\nThe car is starting\n'
+- The car is idling
+?            ^^^
++ The car is starting
+?            ^^^^^
+- The car is idling
+?            ^^^
++ The car is starting
+?            ^^^^^
+ : Input: car.start(); car.start() | Expected stdout: 'The car is starting\nThe car is starting\n' | Actual stdout: 'The car is idling\nThe car is idling\n'
+
+======================================================================
+FAIL: test_start_exact_output (test_car.TestCarRegression.test_start_exact_output)
+Verify Car().start() prints the exact expected starting line.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/r32_t001_failure_check/work/R32-T001/test_car.py", line 104, in test_start_exact_output
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        actual_stdout,
+        ^^^^^^^^^^^^^^
+    ...<4 lines>...
+        ),
+        ^^
+    )
+    ^
+AssertionError: 'The car is idling\n' != 'The car is starting\n'
+- The car is idling
+?            ^^^
++ The car is starting
+?            ^^^^^
+ : Input: Car().start() | Expected stdout: 'The car is starting\n' | Actual stdout: 'The car is idling\n'
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.002s
+
+FAILED (failures=3)
+Summary: executed=9, failures=3, errors=0, skipped=0, exit_code=1
+EXIT_CODE=1
+
+--- Controlled Zero-Test Failure Check (Isolated Temp Copy) ---
+$ (cd /tmp/r32_t001_zero_check && python3 work/R32-T001/check.py)
+ERROR: Zero regression tests discovered in /private/tmp/r32_t001_zero_check/work/R32-T001.
+EXIT_CODE=1
+
+--- Controlled All-Skipped Failure Check (Isolated Temp Copy) ---
+$ (cd /tmp/r32_t001_skip_check && python3 work/R32-T001/check.py)
+test_absence_of_instance_mutation (test_car.TestCarRegression.test_absence_of_instance_mutation)
+Verify calling Car methods does not mutate instance attributes. ... skipped 'isolated skip check'
+test_constructor_and_initial_state (test_car.TestCarRegression.test_constructor_and_initial_state)
+Verify Car() creates an instance with {} attrs and no stdout. ... skipped 'isolated skip check'
+test_drive_exact_output (test_car.TestCarRegression.test_drive_exact_output)
+Verify Car().drive() prints the exact expected driving line. ... skipped 'isolated skip check'
+test_explicit_return_values (test_car.TestCarRegression.test_explicit_return_values)
+Verify start(), drive(), and stop() each return None. ... skipped 'isolated skip check'
+test_ordinary_operation_sequence_and_output_order (test_car.TestCarRegression.test_ordinary_operation_sequence_and_output_order)
+Verify start -> drive -> stop sequence output, returns, and state. ... skipped 'isolated skip check'
+test_public_export_contract (test_car.TestCarRegression.test_public_export_contract)
+Verify Car is exported via __all__ and exposes expected methods. ... skipped 'isolated skip check'
+test_repeated_operation_boundary (test_car.TestCarRegression.test_repeated_operation_boundary)
+Verify calling start() twice repeats output without state change. ... skipped 'isolated skip check'
+test_start_exact_output (test_car.TestCarRegression.test_start_exact_output)
+Verify Car().start() prints the exact expected starting line. ... skipped 'isolated skip check'
+test_stop_exact_output (test_car.TestCarRegression.test_stop_exact_output)
+Verify Car().stop() prints the exact expected stopping line. ... skipped 'isolated skip check'
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.000s
+
+OK (skipped=9)
+ERROR: All discovered regression tests were skipped.
+Summary: executed=9, failures=0, errors=0, skipped=9, exit_code=1
+EXIT_CODE=1
+
+--- Post-Verification Cleanliness & Final Check ---
+$ git diff
+$ git diff --cached
+$ git ls-files --others --exclude-standard
+work/R32-T001/README.md
+work/R32-T001/check.py
+work/R32-T001/evidence.txt
+work/R32-T001/test_car.py
+$ python3 work/R32-T001/check.py
+test_absence_of_instance_mutation (test_car.TestCarRegression.test_absence_of_instance_mutation)
+Verify calling Car methods does not mutate instance attributes. ... ok
+test_constructor_and_initial_state (test_car.TestCarRegression.test_constructor_and_initial_state)
+Verify Car() creates an instance with {} attrs and no stdout. ... ok
+test_drive_exact_output (test_car.TestCarRegression.test_drive_exact_output)
+Verify Car().drive() prints the exact expected driving line. ... ok
+test_explicit_return_values (test_car.TestCarRegression.test_explicit_return_values)
+Verify start(), drive(), and stop() each return None. ... ok
+test_ordinary_operation_sequence_and_output_order (test_car.TestCarRegression.test_ordinary_operation_sequence_and_output_order)
+Verify start -> drive -> stop sequence output, returns, and state. ... ok
+test_public_export_contract (test_car.TestCarRegression.test_public_export_contract)
+Verify Car is exported via __all__ and exposes expected methods. ... ok
+test_repeated_operation_boundary (test_car.TestCarRegression.test_repeated_operation_boundary)
+Verify calling start() twice repeats output without state change. ... ok
+test_start_exact_output (test_car.TestCarRegression.test_start_exact_output)
+Verify Car().start() prints the exact expected starting line. ... ok
+test_stop_exact_output (test_car.TestCarRegression.test_stop_exact_output)
+Verify Car().stop() prints the exact expected stopping line. ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK
+Summary: executed=9, failures=0, errors=0, skipped=0, exit_code=0
+EXIT_CODE=0
