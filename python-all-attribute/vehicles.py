@@ -2,6 +2,12 @@ __all__ = ["Car", "Truck"]
 
 
 class Car:
+    """Car() takes no arguments.
+
+    The start(), drive(), and stop() methods each print one
+    fixed line, return None, and do not modify the instance.
+    """
+
     def start(self):
         print("The car is starting")
 

@@ -13,8 +13,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-VEHICLES_PATH = REPO_ROOT / "python-all-attribute" / "vehicles.py"
+VEHICLES_PATH = Path(__file__).resolve().parent / "vehicles.py"
 
 
 def load_vehicles_module():
@@ -46,6 +45,7 @@ class TestCarRegression(unittest.TestCase):
         Source preconditions (python-all-attribute/vehicles.py):
         - Line 4: `class Car:` defines no custom `__init__`, inheriting
           `object.__init__(self)` with zero parameters and no stdout output.
+        - Lines 5-9: Class docstring states `Car()` takes no arguments.
         Fixture (smallest valid construction):
         - Input: Car()
         - Expected attributes: {}
@@ -90,7 +90,7 @@ class TestCarRegression(unittest.TestCase):
 
         Source preconditions (python-all-attribute/vehicles.py):
         - Line 4: `class Car:` accepts zero constructor arguments.
-        - Lines 5-6: `def start(self): print("The car is starting")`.
+        - Lines 11-12: `def start(self): print("The car is starting")`.
         Fixture (smallest valid operation):
         - Input: Car().start()
         - Expected stdout: "The car is starting\\n"
@@ -115,7 +115,7 @@ class TestCarRegression(unittest.TestCase):
 
         Source preconditions (python-all-attribute/vehicles.py):
         - Line 4: `class Car:` accepts zero constructor arguments.
-        - Lines 8-9: `def drive(self): print("The car is driving")`.
+        - Lines 14-15: `def drive(self): print("The car is driving")`.
         Fixture:
         - Input: Car().drive()
         - Expected stdout: "The car is driving\\n"
@@ -140,7 +140,7 @@ class TestCarRegression(unittest.TestCase):
 
         Source preconditions (python-all-attribute/vehicles.py):
         - Line 4: `class Car:` accepts zero constructor arguments.
-        - Lines 11-12: `def stop(self): print("The car is stopping")`.
+        - Lines 17-18: `def stop(self): print("The car is stopping")`.
         Fixture:
         - Input: Car().stop()
         - Expected stdout: "The car is stopping\\n"
@@ -164,9 +164,9 @@ class TestCarRegression(unittest.TestCase):
         """Verify start(), drive(), and stop() each return None.
 
         Source preconditions (python-all-attribute/vehicles.py):
-        - Lines 5-6: `start(self)` has no `return` statement -> returns None.
-        - Lines 8-9: `drive(self)` has no `return` statement -> returns None.
-        - Lines 11-12: `stop(self)` has no `return` statement -> returns None.
+        - Lines 11-12: `start(self)` has no `return` statement -> returns None.
+        - Lines 14-15: `drive(self)` has no `return` statement -> returns None.
+        - Lines 17-18: `stop(self)` has no `return` statement -> returns None.
         Fixture:
         - Input: car.start(), car.drive(), car.stop()
         - Expected return values: (None, None, None)
@@ -215,7 +215,7 @@ class TestCarRegression(unittest.TestCase):
         """Verify calling Car methods does not mutate instance attributes.
 
         Source preconditions (python-all-attribute/vehicles.py):
-        - Lines 4-12: Neither `Car` nor `start`, `drive`, `stop` assigns any
+        - Lines 4-18: Neither `Car` nor `start`, `drive`, `stop` assigns any
           attributes on `self`.
         Fixture:
         - Input: car = Car(); car.start(); car.drive(); car.stop()
@@ -251,7 +251,7 @@ class TestCarRegression(unittest.TestCase):
         """Verify start -> drive -> stop sequence output, returns, and state.
 
         Source preconditions (python-all-attribute/vehicles.py):
-        - Lines 4-12: `Car` provides `start()`, `drive()`, and `stop()`,
+        - Lines 4-18: `Car` provides `start()`, `drive()`, and `stop()`,
           each printing one line and returning None without mutating `self`.
         Fixture (ordinary input):
         - Input: One Car instance; call start(), drive(), stop() in order
@@ -305,7 +305,7 @@ class TestCarRegression(unittest.TestCase):
         """Verify calling start() twice repeats output without state change.
 
         Source preconditions (python-all-attribute/vehicles.py):
-        - Lines 5-6: `start(self)` unconditionally prints
+        - Lines 11-12: `start(self)` unconditionally prints
           "The car is starting" and does not track started state.
         Fixture (repeated-operation boundary):
         - Input: One Car instance; call start() twice
@@ -357,7 +357,7 @@ class TestCarRegression(unittest.TestCase):
 
         Source preconditions (python-all-attribute/vehicles.py):
         - Line 1: `__all__ = ["Car", "Truck"]`
-        - Lines 4-12: `Car` defines `start(self)`, `drive(self)`, `stop(self)`.
+        - Lines 4-18: `Car` defines `start(self)`, `drive(self)`, `stop(self)`.
         Fixture:
         - Input: vehicles.__all__
         - Expected exports: ["Car", "Truck"] with Car resolving to vehicles.Car

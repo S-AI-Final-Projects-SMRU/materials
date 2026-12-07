@@ -1,30 +1,40 @@
 """Focused regression check runner for task R32-T001.
 
-Executes only the unittest regression suite in work/R32-T001 and
-propagates test failures, errors, or zero discovered tests via a
-nonzero exit code.
+Executes the relocated unittest regression suite in
+python-all-attribute/test_vehicles.py and propagates test failures,
+errors, zero discovered tests, or all-skipped runs via a nonzero
+exit code.
 """
 
 from pathlib import Path
 import sys
 import unittest
 
-TASK_DIR = Path(__file__).resolve().parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
+TEST_DIR = REPO_ROOT / "python-all-attribute"
+TEST_FILE = TEST_DIR / "test_vehicles.py"
 
 
 def main() -> int:
-    """Discover and execute focused R32-T001 regression tests."""
+    """Discover and execute focused R32-T001 Car regression tests."""
+    if not TEST_FILE.is_file():
+        print(
+            f"ERROR: Zero regression tests discovered; missing {TEST_FILE}.",
+            file=sys.stderr,
+        )
+        return 1
+
     loader = unittest.TestLoader()
     suite = loader.discover(
-        start_dir=str(TASK_DIR),
-        pattern="test_*.py",
-        top_level_dir=str(TASK_DIR),
+        start_dir=str(TEST_DIR),
+        pattern=TEST_FILE.name,
+        top_level_dir=str(TEST_DIR),
     )
 
     discovered = suite.countTestCases()
     if discovered == 0:
         print(
-            f"ERROR: Zero regression tests discovered in {TASK_DIR}.",
+            f"ERROR: Zero regression tests discovered in {TEST_FILE}.",
             file=sys.stderr,
         )
         return 1
