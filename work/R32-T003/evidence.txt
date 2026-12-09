@@ -1,0 +1,52 @@
+R32-T003 Execution Evidence
+===========================
+
+Environment & Versions:
+Python: 3.14.5
+Git: 2.54.0 (Apple Git-157)
+Ruff: 0.14.1
+Baseline commit: e95c6b405bee86450df971c3aa04d0f2db221a07
+
+Exact command to reproduce 22 expected-versus-actual transcripts:
+python3 -c "import sys; sys.path.insert(0, 'basic-input-output-in-python'); import test_greeter; [print(f'{i:02d}. {n}: input={r!r} | expected={(test_greeter.EXPECTED_PROMPT+e)!r} | actual={test_greeter.run_greeter_isolated(r)[0]!r}') for i, (n, r, e) in enumerate(test_greeter.REFERENCE_CASES, 1)]"
+
+22 Reference Comparison Cases (repr):
+01. [PASS] empty_string: input='' | expected='Please enter your name: Hello  and welcome!\n' | actual='Please enter your name: Hello  and welcome!\n'
+02. [PASS] single_letter: input='A' | expected='Please enter your name: Hello A and welcome!\n' | actual='Please enter your name: Hello A and welcome!\n'
+03. [PASS] student_name: input='Jabeer' | expected='Please enter your name: Hello Jabeer and welcome!\n' | actual='Please enter your name: Hello Jabeer and welcome!\n'
+04. [PASS] ordinary_alice: input='Alice' | expected='Please enter your name: Hello Alice and welcome!\n' | actual='Please enter your name: Hello Alice and welcome!\n'
+05. [PASS] short_name: input='Jo' | expected='Please enter your name: Hello Jo and welcome!\n' | actual='Please enter your name: Hello Jo and welcome!\n'
+06. [PASS] ordinary_bob: input='Bob' | expected='Please enter your name: Hello Bob and welcome!\n' | actual='Please enter your name: Hello Bob and welcome!\n'
+07. [PASS] lowercase_alice: input='alice' | expected='Please enter your name: Hello alice and welcome!\n' | actual='Please enter your name: Hello alice and welcome!\n'
+08. [PASS] uppercase_alice: input='ALICE' | expected='Please enter your name: Hello ALICE and welcome!\n' | actual='Please enter your name: Hello ALICE and welcome!\n'
+09. [PASS] multi_word_name: input='Mary Jane' | expected='Please enter your name: Hello Mary Jane and welcome!\n' | actual='Please enter your name: Hello Mary Jane and welcome!\n'
+10. [PASS] leading_space: input=' Jean' | expected='Please enter your name: Hello  Jean and welcome!\n' | actual='Please enter your name: Hello  Jean and welcome!\n'
+11. [PASS] trailing_space: input='Jean ' | expected='Please enter your name: Hello Jean  and welcome!\n' | actual='Please enter your name: Hello Jean  and welcome!\n'
+12. [PASS] two_spaces: input='  ' | expected='Please enter your name: Hello    and welcome!\n' | actual='Please enter your name: Hello    and welcome!\n'
+13. [PASS] double_internal_space: input='A  B' | expected='Please enter your name: Hello A  B and welcome!\n' | actual='Please enter your name: Hello A  B and welcome!\n'
+14. [PASS] apostrophe: input="O'Neil" | expected="Please enter your name: Hello O'Neil and welcome!\n" | actual="Please enter your name: Hello O'Neil and welcome!\n"
+15. [PASS] hyphen: input='Anne-Marie' | expected='Please enter your name: Hello Anne-Marie and welcome!\n' | actual='Please enter your name: Hello Anne-Marie and welcome!\n'
+16. [PASS] digits_only: input='123' | expected='Please enter your name: Hello 123 and welcome!\n' | actual='Please enter your name: Hello 123 and welcome!\n'
+17. [PASS] alphanumeric: input='A1' | expected='Please enter your name: Hello A1 and welcome!\n' | actual='Please enter your name: Hello A1 and welcome!\n'
+18. [PASS] punctuation: input='!' | expected='Please enter your name: Hello ! and welcome!\n' | actual='Please enter your name: Hello ! and welcome!\n'
+19. [PASS] latin_accented: input='Éva' | expected='Please enter your name: Hello Éva and welcome!\n' | actual='Please enter your name: Hello Éva and welcome!\n'
+20. [PASS] cjk_character: input='李' | expected='Please enter your name: Hello 李 and welcome!\n' | actual='Please enter your name: Hello 李 and welcome!\n'
+21. [PASS] emoji: input='🙂' | expected='Please enter your name: Hello 🙂 and welcome!\n' | actual='Please enter your name: Hello 🙂 and welcome!\n'
+22. [PASS] embedded_tab: input='A\tB' | expected='Please enter your name: Hello A\tB and welcome!\n' | actual='Please enter your name: Hello A\tB and welcome!\n'
+
+Native unittest count: 23 test methods (22 individual test_ref_* methods + 1 state-isolation method)
+Actual reference comparison count: 22 cases (available_fixtures=22, ref_attempted=22, ref_completed=22, ref_passed=22, ref_skipped=0)
+
+Runner (python3 work/R32-T003/check.py): exit code 0
+PASS: Executed 23 unittest method(s) (available_fixtures=22, ref_attempted=22, ref_completed=22, ref_passed=22, ref_skipped=0).
+
+Controlled Failure-Propagation Results (isolated temporary copies):
+- hello_to_hi: exit code 1
+- strip_whitespace: exit code 1
+- missing_tests: exit code 1
+- zero_tests: exit code 1
+- all_skipped: exit code 1
+- ref_skipped_only: exit code 1
+
+Ruff check & format --check: exit code 0 (All checks passed!, 3 files already formatted)
+Inherited dircheck.py: exit code 0 (reports pre-existing work/ folder notice)
