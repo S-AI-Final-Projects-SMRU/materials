@@ -9,6 +9,13 @@ from queues import MutableMinHeap, Queue, Stack
 
 
 class City(NamedTuple):
+    """Immutable city record used as a graph node and ``queues.Queue`` element.
+
+    ``City`` itself does not implement queue operations; ``queues.Queue``
+    provides the FIFO removal order, length tracking, and per-instance isolation
+    when storing ``City`` instances.
+    """
+
     name: str
     country: str
     year: int | None
