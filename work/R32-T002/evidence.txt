@@ -1,0 +1,333 @@
+=== R32-T002 Execution Evidence ===
+
+--- Environment & Tool Versions ---
+$ python3 -c 'import sys, pandas, matplotlib; print("python:", sys.version.split()[0]); print("pandas:", pandas.__version__); print("matplotlib:", matplotlib.__version__)'
+python: 3.14.5
+pandas: 3.0.5
+matplotlib: 3.11.2
+$ python3 -m ruff --version
+ruff 0.14.1
+$ git --version
+git version 2.54.0 (Apple Git-157)
+$ git rev-parse HEAD
+e95c6b405bee86450df971c3aa04d0f2db221a07
+$ git branch --show-current
+R32-T002
+
+--- Historical Baseline (Unchanged analyze_sales.py at e95c6b40) ---
+Command: /tmp/r32_t002_venv/bin/python -m unittest -v positron-ide/src/test_analyze_sales.py
+Result: Ran 7 tests in 0.235s | OK | EXIT_CODE=0
+
+--- Native Focused Test Execution (Activated Isolated Venv) ---
+$ python3 -m unittest -v positron-ide/src/test_analyze_sales.py
+test_csv_file_boundary_with_real_read_csv (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_csv_file_boundary_with_real_read_csv)
+Verify real CSV loading via Path.cwd() / 'data/sales_clean.csv'. ... ok
+test_input_dataframe_not_mutated (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_input_dataframe_not_mutated)
+Verify analyze_sales.py does not mutate the input sales DataFrame. ... ok
+test_missing_required_column_raises_key_error (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_missing_required_column_raises_key_error)
+Characterize missing required column ('sale_price') raising KeyError. ... ok
+test_odd_group_size_median_boundary (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_odd_group_size_median_boundary)
+Verify 3-record odd group size: median=200.0 != mean=400.0 != sum=1200. ... ok
+test_ordinary_multi_group_and_sparse_pivot_boundary (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_ordinary_multi_group_and_sparse_pivot_boundary)
+Verify 4-record multi-group summary, frequencies, and NaN pivot cell. ... ok
+test_smallest_single_record_boundary (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_smallest_single_record_boundary)
+Verify 1-record boundary: count=1, median=100, chart shape=(1, 1). ... ok
+test_two_record_adjacent_even_median_boundary (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_two_record_adjacent_even_median_boundary)
+Verify 2-record adjacent boundary in one group (even median=200.0). ... ok
+test_zero_row_empty_dataframe_unsupported_boundary (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_zero_row_empty_dataframe_unsupported_boundary)
+Characterize 0-row empty DataFrame (unsupported boundary). ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.142s
+
+OK
+EXIT_CODE=0
+
+--- Required Check Runner (Activated Isolated Venv) ---
+$ python3 work/R32-T002/check.py
+test_csv_file_boundary_with_real_read_csv (test_analyze_sales.TestAnalyzeSalesBoundaries.test_csv_file_boundary_with_real_read_csv)
+Verify real CSV loading via Path.cwd() / 'data/sales_clean.csv'. ... ok
+test_input_dataframe_not_mutated (test_analyze_sales.TestAnalyzeSalesBoundaries.test_input_dataframe_not_mutated)
+Verify analyze_sales.py does not mutate the input sales DataFrame. ... ok
+test_missing_required_column_raises_key_error (test_analyze_sales.TestAnalyzeSalesBoundaries.test_missing_required_column_raises_key_error)
+Characterize missing required column ('sale_price') raising KeyError. ... ok
+test_odd_group_size_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_odd_group_size_median_boundary)
+Verify 3-record odd group size: median=200.0 != mean=400.0 != sum=1200. ... ok
+test_ordinary_multi_group_and_sparse_pivot_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_ordinary_multi_group_and_sparse_pivot_boundary)
+Verify 4-record multi-group summary, frequencies, and NaN pivot cell. ... ok
+test_smallest_single_record_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_smallest_single_record_boundary)
+Verify 1-record boundary: count=1, median=100, chart shape=(1, 1). ... ok
+test_two_record_adjacent_even_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_two_record_adjacent_even_median_boundary)
+Verify 2-record adjacent boundary in one group (even median=200.0). ... ok
+test_zero_row_empty_dataframe_unsupported_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_zero_row_empty_dataframe_unsupported_boundary)
+Characterize 0-row empty DataFrame (unsupported boundary). ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.145s
+
+OK
+Summary: discovered=8, run=8, passed=8, failed=0, errors=0, skipped=0, exit_code=0
+EXIT_CODE=0
+
+--- Ruff 0.14.1 Verification ---
+$ python3 -m ruff check positron-ide/src/analyze_sales.py positron-ide/src/test_analyze_sales.py work/R32-T002/check.py
+All checks passed!
+EXIT_CODE=0
+$ python3 -m ruff format --check positron-ide/src/analyze_sales.py positron-ide/src/test_analyze_sales.py work/R32-T002/check.py
+3 files already formatted
+EXIT_CODE=0
+
+--- Directory CI Check (.github/workflows/dircheck.py) ---
+$ python3 .github/workflows/dircheck.py
+work: ensure folder name only uses lowercase letters, numbers, and hyphens
+work: no README.md found
+-----------------------
+Please ensure new sample projects are added using the correct
+folder structure:
+
+  * New files should go into a top-level subfolder, named after the
+    article slug (lowercase, dashes). For example: my-awesome-article/
+
+  * Top-level sample project folders should contain a README.md file.
+    For example: my-awesome-article/README.md
+
+This helps us keep the repo clean and easy to browse on GitHub.
+
+Thanks!
+
+EXIT_CODE=1
+
+--- Controlled Failure-Propagation Check (median -> sum in Isolated Temp Copy) ---
+$ (cd /tmp/r32_t002_fail && python3 work/R32-T002/check.py)
+test_csv_file_boundary_with_real_read_csv (test_analyze_sales.TestAnalyzeSalesBoundaries.test_csv_file_boundary_with_real_read_csv)
+Verify real CSV loading via Path.cwd() / 'data/sales_clean.csv'. ... ok
+test_input_dataframe_not_mutated (test_analyze_sales.TestAnalyzeSalesBoundaries.test_input_dataframe_not_mutated)
+Verify analyze_sales.py does not mutate the input sales DataFrame. ... ok
+test_missing_required_column_raises_key_error (test_analyze_sales.TestAnalyzeSalesBoundaries.test_missing_required_column_raises_key_error)
+Characterize missing required column ('sale_price') raising KeyError. ... ok
+test_odd_group_size_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_odd_group_size_median_boundary)
+Verify 3-record odd group size: median=200.0 != mean=400.0 != sum=1200. ... FAIL
+test_ordinary_multi_group_and_sparse_pivot_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_ordinary_multi_group_and_sparse_pivot_boundary)
+Verify 4-record multi-group summary, frequencies, and NaN pivot cell. ... FAIL
+test_smallest_single_record_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_smallest_single_record_boundary)
+Verify 1-record boundary: count=1, median=100, chart shape=(1, 1). ... FAIL
+test_two_record_adjacent_even_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_two_record_adjacent_even_median_boundary)
+Verify 2-record adjacent boundary in one group (even median=200.0). ... FAIL
+test_zero_row_empty_dataframe_unsupported_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_zero_row_empty_dataframe_unsupported_boundary)
+Characterize 0-row empty DataFrame (unsupported boundary). ... ok
+
+======================================================================
+FAIL: test_odd_group_size_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_odd_group_size_median_boundary)
+Verify 3-record odd group size: median=200.0 != mean=400.0 != sum=1200.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/r32_t002_fail/positron-ide/src/test_analyze_sales.py", line 164, in test_odd_group_size_median_boundary
+    assert_frame_equal(ns["order_summary"], expected_summary)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/util/_decorators.py", line 220, in wrapper
+    return func(*args, **kwargs)
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 1347, in assert_frame_equal
+    assert_series_equal(
+    ~~~~~~~~~~~~~~~~~~~^
+        lcol,
+        ^^^^^
+    ...<12 lines>...
+        check_flags=False,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/util/_decorators.py", line 193, in wrapper
+    return func(*args, **kwargs)
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 1029, in assert_series_equal
+    assert_attr_equal("dtype", left, right, obj=f"Attributes of {obj}")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 448, in assert_attr_equal
+    raise_assert_detail(obj, msg, left_attr, right_attr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 619, in raise_assert_detail
+    raise AssertionError(msg)
+AssertionError: Attributes of DataFrame.iloc[:, 3] (column name="median_order_value") are different
+
+Attribute "dtype" are different
+[left]:  int64
+[right]: float64
+
+======================================================================
+FAIL: test_ordinary_multi_group_and_sparse_pivot_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_ordinary_multi_group_and_sparse_pivot_boundary)
+Verify 4-record multi-group summary, frequencies, and NaN pivot cell.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/r32_t002_fail/positron-ide/src/test_analyze_sales.py", line 195, in test_ordinary_multi_group_and_sparse_pivot_boundary
+    assert_frame_equal(ns["order_summary"], expected_summary)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/util/_decorators.py", line 220, in wrapper
+    return func(*args, **kwargs)
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 1347, in assert_frame_equal
+    assert_series_equal(
+    ~~~~~~~~~~~~~~~~~~~^
+        lcol,
+        ^^^^^
+    ...<12 lines>...
+        check_flags=False,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/util/_decorators.py", line 193, in wrapper
+    return func(*args, **kwargs)
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 1029, in assert_series_equal
+    assert_attr_equal("dtype", left, right, obj=f"Attributes of {obj}")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 448, in assert_attr_equal
+    raise_assert_detail(obj, msg, left_attr, right_attr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 619, in raise_assert_detail
+    raise AssertionError(msg)
+AssertionError: Attributes of DataFrame.iloc[:, 3] (column name="median_order_value") are different
+
+Attribute "dtype" are different
+[left]:  int64
+[right]: float64
+
+======================================================================
+FAIL: test_smallest_single_record_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_smallest_single_record_boundary)
+Verify 1-record boundary: count=1, median=100, chart shape=(1, 1).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/r32_t002_fail/positron-ide/src/test_analyze_sales.py", line 95, in test_smallest_single_record_boundary
+    assert_frame_equal(ns["order_summary"], expected_summary)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/util/_decorators.py", line 220, in wrapper
+    return func(*args, **kwargs)
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 1347, in assert_frame_equal
+    assert_series_equal(
+    ~~~~~~~~~~~~~~~~~~~^
+        lcol,
+        ^^^^^
+    ...<12 lines>...
+        check_flags=False,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/util/_decorators.py", line 193, in wrapper
+    return func(*args, **kwargs)
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 1029, in assert_series_equal
+    assert_attr_equal("dtype", left, right, obj=f"Attributes of {obj}")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 448, in assert_attr_equal
+    raise_assert_detail(obj, msg, left_attr, right_attr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 619, in raise_assert_detail
+    raise AssertionError(msg)
+AssertionError: Attributes of DataFrame.iloc[:, 3] (column name="median_order_value") are different
+
+Attribute "dtype" are different
+[left]:  int64
+[right]: float64
+
+======================================================================
+FAIL: test_two_record_adjacent_even_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_two_record_adjacent_even_median_boundary)
+Verify 2-record adjacent boundary in one group (even median=200.0).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/r32_t002_fail/positron-ide/src/test_analyze_sales.py", line 135, in test_two_record_adjacent_even_median_boundary
+    assert_frame_equal(ns["order_summary"], expected_summary)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/util/_decorators.py", line 220, in wrapper
+    return func(*args, **kwargs)
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 1347, in assert_frame_equal
+    assert_series_equal(
+    ~~~~~~~~~~~~~~~~~~~^
+        lcol,
+        ^^^^^
+    ...<12 lines>...
+        check_flags=False,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/util/_decorators.py", line 193, in wrapper
+    return func(*args, **kwargs)
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 1029, in assert_series_equal
+    assert_attr_equal("dtype", left, right, obj=f"Attributes of {obj}")
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 448, in assert_attr_equal
+    raise_assert_detail(obj, msg, left_attr, right_attr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/r32_t002_venv/lib/python3.14/site-packages/pandas/_testing/asserters.py", line 619, in raise_assert_detail
+    raise AssertionError(msg)
+AssertionError: Attributes of DataFrame.iloc[:, 3] (column name="median_order_value") are different
+
+Attribute "dtype" are different
+[left]:  int64
+[right]: float64
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.143s
+
+FAILED (failures=4)
+Summary: discovered=8, run=8, passed=4, failed=4, errors=0, skipped=0, exit_code=1
+EXIT_CODE=1
+
+--- Controlled Missing / Zero-Test Check (Isolated Temp Copy) ---
+$ (cd /tmp/r32_t002_zero && python3 work/R32-T002/check.py)
+ERROR: Zero regression tests discovered; missing /private/tmp/r32_t002_zero/positron-ide/src/test_analyze_sales.py.
+EXIT_CODE=1
+$ (cd /tmp/r32_t002_zero && python3 work/R32-T002/check.py)  # empty test_analyze_sales.py
+ERROR: Zero regression tests discovered in /private/tmp/r32_t002_zero/positron-ide/src/test_analyze_sales.py.
+EXIT_CODE=1
+
+--- Controlled All-Skipped Check (Isolated Temp Copy) ---
+$ (cd /tmp/r32_t002_skip && python3 work/R32-T002/check.py)
+test_csv_file_boundary_with_real_read_csv (test_analyze_sales.TestAnalyzeSalesBoundaries.test_csv_file_boundary_with_real_read_csv)
+Verify real CSV loading via Path.cwd() / 'data/sales_clean.csv'. ... skipped 'isolated skip check'
+test_input_dataframe_not_mutated (test_analyze_sales.TestAnalyzeSalesBoundaries.test_input_dataframe_not_mutated)
+Verify analyze_sales.py does not mutate the input sales DataFrame. ... skipped 'isolated skip check'
+test_missing_required_column_raises_key_error (test_analyze_sales.TestAnalyzeSalesBoundaries.test_missing_required_column_raises_key_error)
+Characterize missing required column ('sale_price') raising KeyError. ... skipped 'isolated skip check'
+test_odd_group_size_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_odd_group_size_median_boundary)
+Verify 3-record odd group size: median=200.0 != mean=400.0 != sum=1200. ... skipped 'isolated skip check'
+test_ordinary_multi_group_and_sparse_pivot_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_ordinary_multi_group_and_sparse_pivot_boundary)
+Verify 4-record multi-group summary, frequencies, and NaN pivot cell. ... skipped 'isolated skip check'
+test_smallest_single_record_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_smallest_single_record_boundary)
+Verify 1-record boundary: count=1, median=100, chart shape=(1, 1). ... skipped 'isolated skip check'
+test_two_record_adjacent_even_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_two_record_adjacent_even_median_boundary)
+Verify 2-record adjacent boundary in one group (even median=200.0). ... skipped 'isolated skip check'
+test_zero_row_empty_dataframe_unsupported_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_zero_row_empty_dataframe_unsupported_boundary)
+Characterize 0-row empty DataFrame (unsupported boundary). ... skipped 'isolated skip check'
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.000s
+
+OK (skipped=8)
+ERROR: All discovered regression tests were skipped.
+Summary: discovered=8, run=8, passed=0, failed=0, errors=0, skipped=8, exit_code=1
+EXIT_CODE=1
+
+--- Final Cleanliness & Runner Verification ---
+$ git status --short
+ M positron-ide/src/analyze_sales.py
+?? positron-ide/src/test_analyze_sales.py
+?? work/
+$ python3 work/R32-T002/check.py
+test_csv_file_boundary_with_real_read_csv (test_analyze_sales.TestAnalyzeSalesBoundaries.test_csv_file_boundary_with_real_read_csv)
+Verify real CSV loading via Path.cwd() / 'data/sales_clean.csv'. ... ok
+test_input_dataframe_not_mutated (test_analyze_sales.TestAnalyzeSalesBoundaries.test_input_dataframe_not_mutated)
+Verify analyze_sales.py does not mutate the input sales DataFrame. ... ok
+test_missing_required_column_raises_key_error (test_analyze_sales.TestAnalyzeSalesBoundaries.test_missing_required_column_raises_key_error)
+Characterize missing required column ('sale_price') raising KeyError. ... ok
+test_odd_group_size_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_odd_group_size_median_boundary)
+Verify 3-record odd group size: median=200.0 != mean=400.0 != sum=1200. ... ok
+test_ordinary_multi_group_and_sparse_pivot_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_ordinary_multi_group_and_sparse_pivot_boundary)
+Verify 4-record multi-group summary, frequencies, and NaN pivot cell. ... ok
+test_smallest_single_record_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_smallest_single_record_boundary)
+Verify 1-record boundary: count=1, median=100, chart shape=(1, 1). ... ok
+test_two_record_adjacent_even_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_two_record_adjacent_even_median_boundary)
+Verify 2-record adjacent boundary in one group (even median=200.0). ... ok
+test_zero_row_empty_dataframe_unsupported_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_zero_row_empty_dataframe_unsupported_boundary)
+Characterize 0-row empty DataFrame (unsupported boundary). ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.144s
+
+OK
+Summary: discovered=8, run=8, passed=8, failed=0, errors=0, skipped=0, exit_code=0
+EXIT_CODE=0
