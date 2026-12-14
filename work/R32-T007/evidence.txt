@@ -1,0 +1,56 @@
+R32-T007 Execution Evidence
+===========================
+
+Environment & Versions:
+Python: 3.14.5 | Git: 2.54.0 (Apple Git-157) | segno: 1.6.6 | Ruff: 0.14.1 (optional lint tooling)
+Branch: R32-T007 | Baseline commit: afd5d9fd0f849eda31153827b2ee9b5dfea3b8a6
+
+Reproducible Commands:
+python3 work/R32-T007/check.py
+python3 -m unittest discover -s python-qr-code/scripts -p "test_basic_qrcode.py" -v
+ruff check python-qr-code/scripts/basic_qrcode.py python-qr-code/scripts/test_basic_qrcode.py work/R32-T007/check.py
+ruff format --check python-qr-code/scripts/basic_qrcode.py python-qr-code/scripts/test_basic_qrcode.py work/R32-T007/check.py
+python3 .github/workflows/dircheck.py
+
+Baseline Reconstruction (isolated temporary copy of original 4-line script, excluding doctest):
+Command: python3 -m unittest test_basic_qrcode.TestBasicQRCode.test_script_execution_and_call_order test_basic_qrcode.TestBasicQRCode.test_smallest_and_ordinary_qr_properties -v
+Output: Ran 2 tests in 0.004s | OK | Exit code: 0
+
+Final (with BytesIO PNG doctest in basic_qrcode.py, lines 19/21/22):
+Ran 3 tests in 0.007s (OK, passed=3, skipped=0).
+
+Expected vs Observed:
+- runpy.run_path('basic_qrcode.py'): calls=[('make_qr', 'Hello, World'), ('save', 'basic_qrcode.png')], IHDR=(29, 29), only basic_qrcode.png created | PASS
+- '' & 'Hello, World': version=1, matrix=21x21, symbol_size(scale=1)=(29, 29), PNG IHDR=(29, 29) | PASS
+- Doctest (basic_qrcode.py docstring, including BytesIO PNG signature & IHDR): attempted=7, failed=0 | PASS
+
+Failure-Propagation (isolated temporary copies, all exit code 1):
+- 1_wrong_content: exit=1
+- 2_wrong_filename: exit=1
+- 3_wrong_doctest_expected: exit=1
+- 4_removed_doctest: exit=1
+- 5_missing_tests: exit=1
+- 6_zero_tests: exit=1
+- 7_skipped_doctest: exit=1
+- 8_missing_segno: exit=1
+
+Ruff check & format --check: exit code 0
+Inherited dircheck.py: exit code 0 (reports pre-existing work/ folder notice)
+
+Clean Temporary Virtualenv Verification:
+Command: python3 -m pip install -r work/R32-T007/requirements.txt && python3 work/R32-T007/check.py
+Exit code: 0
+--- STDOUT ---
+PASS: Executed 3 unittest method(s) (passed=3, skipped=0).
+--- STDERR ---
+test_docstring_doctests (test_basic_qrcode.TestBasicQRCode.test_docstring_doctests)
+Execute actual module docstring doctests from basic_qrcode.py. ... ok
+test_script_execution_and_call_order (test_basic_qrcode.TestBasicQRCode.test_script_execution_and_call_order)
+Execute basic_qrcode.py via runpy and verify make_qr -> save order and PNG. ... ok
+test_smallest_and_ordinary_qr_properties (test_basic_qrcode.TestBasicQRCode.test_smallest_and_ordinary_qr_properties)
+Verify Version 1 (21x21 matrix, 29x29 PNG at scale 1) for '' and 'Hello, World'. ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.024s
+
+OK
