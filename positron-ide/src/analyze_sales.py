@@ -1,4 +1,23 @@
 # %%
+"""Analyze cleaned sales records and plot median order values.
+
+Supported input contract:
+- Reads `Path.cwd() / "data/sales_clean.csv"` with `order_date` parsed as
+  dates.
+- Requires at least 1 complete row with columns: `order_date`,
+  `order_number`, `product_category`, `order_type`, `quantity`,
+  `unit_price`, and `sale_price` (numeric `quantity`, `unit_price`,
+  `sale_price`).
+- Supports 1 or more `product_category` and `order_type` groups; odd or
+  even group sizes compute `median` of `sale_price`, and missing
+  category/order-type combinations yield `NaN` in `chart_data`.
+
+Outputs and side effects:
+- Prints descriptive statistics, `order_type` frequencies, and
+  `order_summary` to `stdout` without mutating `sales`.
+- Builds a bar chart via `chart_data.plot.bar(...)` and calls `plt.show()`.
+"""
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt

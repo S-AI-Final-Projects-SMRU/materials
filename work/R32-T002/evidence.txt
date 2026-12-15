@@ -1,0 +1,170 @@
+=== R32-T002 Execution Evidence ===
+
+--- Verified Dependency Pins & Install Command (positron-ide/pyproject.toml) ---
+requires-python = ">=3.14,<3.15"
+Runtime pins: pandas==3.0.5, matplotlib==3.11.2 (nbformat==5.11.1 in manifest; not imported by script/tests)
+Install command: python3 -m pip install pandas==3.0.5 matplotlib==3.11.2
+
+--- Environment & Tool Versions ---
+$ python3 -c 'import sys, pandas, matplotlib; print("python:", sys.version.split()[0]); print("pandas:", pandas.__version__); print("matplotlib:", matplotlib.__version__)'
+python: 3.14.5
+pandas: 3.0.5
+matplotlib: 3.11.2
+$ python3 -m ruff --version
+ruff 0.14.1
+$ git --version
+git version 2.54.0 (Apple Git-157)
+$ git rev-parse HEAD
+1c928845869ae69887680cc546222d7d10cf810c
+$ git branch --show-current
+R32-T002
+
+--- Historical Pre-Docstring Baseline (Commit e95c6b40) ---
+Original line numbers before 19-line docstring: read_csv 9-12, describe/value_counts 15-16, groupby 19-25, pivot 30-34, plot.bar 36
+Result: Ran 7 tests in 0.235s | OK | EXIT_CODE=0
+
+--- Clean Environment: Direct Unittest Execution ---
+$ python3 -m unittest -v positron-ide/src/test_analyze_sales.py
+test_csv_file_boundary_with_real_read_csv (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_csv_file_boundary_with_real_read_csv)
+Verify real CSV loading via Path.cwd() / 'data/sales_clean.csv'. ... ok
+test_input_dataframe_not_mutated (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_input_dataframe_not_mutated)
+Verify analyze_sales.py does not mutate the input sales DataFrame. ... ok
+test_missing_required_column_raises_key_error (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_missing_required_column_raises_key_error)
+Characterize missing required column ('sale_price') raising KeyError. ... ok
+test_odd_group_size_median_boundary (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_odd_group_size_median_boundary)
+Verify 3-record odd group size: median=200.0 != mean=400.0 != sum=1200. ... ok
+test_ordinary_multi_group_and_sparse_pivot_boundary (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_ordinary_multi_group_and_sparse_pivot_boundary)
+Verify 4-record multi-group summary, frequencies, and NaN pivot cell. ... ok
+test_smallest_single_record_boundary (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_smallest_single_record_boundary)
+Verify 1-record boundary: count=1, median=100, chart shape=(1, 1). ... ok
+test_two_record_adjacent_even_median_boundary (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_two_record_adjacent_even_median_boundary)
+Verify 2-record adjacent boundary in one group (even median=200.0). ... ok
+test_zero_row_empty_dataframe_unsupported_boundary (positron-ide.src.test_analyze_sales.TestAnalyzeSalesBoundaries.test_zero_row_empty_dataframe_unsupported_boundary)
+Characterize 0-row empty DataFrame (unsupported boundary). ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.224s
+
+OK
+EXIT_CODE=0
+
+--- Clean Environment: Required Check Runner ---
+$ python3 work/R32-T002/check.py
+test_csv_file_boundary_with_real_read_csv (test_analyze_sales.TestAnalyzeSalesBoundaries.test_csv_file_boundary_with_real_read_csv)
+Verify real CSV loading via Path.cwd() / 'data/sales_clean.csv'. ... ok
+test_input_dataframe_not_mutated (test_analyze_sales.TestAnalyzeSalesBoundaries.test_input_dataframe_not_mutated)
+Verify analyze_sales.py does not mutate the input sales DataFrame. ... ok
+test_missing_required_column_raises_key_error (test_analyze_sales.TestAnalyzeSalesBoundaries.test_missing_required_column_raises_key_error)
+Characterize missing required column ('sale_price') raising KeyError. ... ok
+test_odd_group_size_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_odd_group_size_median_boundary)
+Verify 3-record odd group size: median=200.0 != mean=400.0 != sum=1200. ... ok
+test_ordinary_multi_group_and_sparse_pivot_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_ordinary_multi_group_and_sparse_pivot_boundary)
+Verify 4-record multi-group summary, frequencies, and NaN pivot cell. ... ok
+test_smallest_single_record_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_smallest_single_record_boundary)
+Verify 1-record boundary: count=1, median=100, chart shape=(1, 1). ... ok
+test_two_record_adjacent_even_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_two_record_adjacent_even_median_boundary)
+Verify 2-record adjacent boundary in one group (even median=200.0). ... ok
+test_zero_row_empty_dataframe_unsupported_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_zero_row_empty_dataframe_unsupported_boundary)
+Characterize 0-row empty DataFrame (unsupported boundary). ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.157s
+
+OK
+Summary: discovered=8, run=8, passed=8, failed=0, errors=0, skipped=0, exit_code=0
+EXIT_CODE=0
+
+--- Missing-Dependency Verification (Simulated Import Failure, No Uninstall) ---
+$ python3 -c '<simulate missing pandas>' -> check.main()
+ERROR: Missing required dependency 'pandas': No module named 'pandas'
+Install pinned dependencies with:
+  python3 -m pip install pandas==3.0.5 matplotlib==3.11.2
+Ensure installation and execution use the same Python environment (current interpreter: /private/tmp/r32_t002_clean_venv/bin/python).
+EXIT_CODE=1
+$ python3 -c '<simulate missing matplotlib>' -> check.main()
+ERROR: Missing required dependency 'matplotlib': No module named 'matplotlib'
+Install pinned dependencies with:
+  python3 -m pip install pandas==3.0.5 matplotlib==3.11.2
+Ensure installation and execution use the same Python environment (current interpreter: /private/tmp/r32_t002_clean_venv/bin/python).
+EXIT_CODE=1
+
+--- Final Source-Line References (positron-ide/src/analyze_sales.py) ---
+Lines 2-19: contract docstring (lines 7-10: >= 1 row and 7 required columns)
+Line 26: PROJECT_ROOT = Path.cwd()
+Lines 28-31: pd.read_csv(..., parse_dates=['order_date'])
+Line 34: describe().round(2) | Line 35: value_counts()
+Lines 38-44: groupby/agg (line 42: orders size, line 43: median_order_value)
+Line 46: print(order_summary.round(2).to_string(index=False))
+Lines 49-53: pivot to chart_data
+Line 55: chart_data.plot.bar(...) (raises TypeError on empty 0-row pivot)
+Lines 56-57: labels/title | Lines 58-59: tight_layout() / show()
+
+--- Ruff 0.14.1 Verification ---
+$ ruff check positron-ide/src/analyze_sales.py positron-ide/src/test_analyze_sales.py work/R32-T002/check.py
+All checks passed!
+EXIT_CODE=0
+$ ruff format --check positron-ide/src/analyze_sales.py positron-ide/src/test_analyze_sales.py work/R32-T002/check.py
+3 files already formatted
+EXIT_CODE=0
+
+--- Directory CI Check (.github/workflows/dircheck.py) ---
+$ python3 .github/workflows/dircheck.py
+work: ensure folder name only uses lowercase letters, numbers, and hyphens
+work: no README.md found
+-----------------------
+Please ensure new sample projects are added using the correct
+folder structure:
+
+  * New files should go into a top-level subfolder, named after the
+    article slug (lowercase, dashes). For example: my-awesome-article/
+
+  * Top-level sample project folders should contain a README.md file.
+    For example: my-awesome-article/README.md
+
+This helps us keep the repo clean and easy to browse on GitHub.
+
+Thanks!
+
+EXIT_CODE=1
+
+--- Controlled Failure-Propagation Checks (Isolated Temp Copies) ---
+$ (cd /tmp/r32_t002_fail && python3 work/R32-T002/check.py)  # median -> sum
+FAILED (failures=4)
+Summary: discovered=8, run=8, passed=4, failed=4, errors=0, skipped=0, exit_code=1
+EXIT_CODE=1
+$ (cd /tmp/r32_t002_zero && python3 work/R32-T002/check.py)  # missing test file
+ERROR: Zero regression tests discovered; missing /private/tmp/r32_t002_zero/positron-ide/src/test_analyze_sales.py.
+EXIT_CODE=1
+$ (cd /tmp/r32_t002_zero && python3 work/R32-T002/check.py)  # empty test file
+ERROR: Zero regression tests discovered in /private/tmp/r32_t002_zero/positron-ide/src/test_analyze_sales.py.
+EXIT_CODE=1
+$ (cd /tmp/r32_t002_skip && python3 work/R32-T002/check.py)  # all skipped
+OK (skipped=8)
+ERROR: All discovered regression tests were skipped.
+Summary: discovered=8, run=8, passed=0, failed=0, errors=0, skipped=8, exit_code=1
+EXIT_CODE=1
+
+
+Revised Clean Temporary Virtualenv Verification (6 valid-input tests):
+Command: python3 -m pip install -r work/R32-T002/requirements.txt && python3 work/R32-T002/check.py
+Exit code: 0
+--- STDOUT ---
+test_csv_file_boundary_with_real_read_csv (test_analyze_sales.TestAnalyzeSalesBoundaries.test_csv_file_boundary_with_real_read_csv)
+Verify real CSV loading via Path.cwd() / 'data/sales_clean.csv'. ... ok
+test_input_dataframe_not_mutated (test_analyze_sales.TestAnalyzeSalesBoundaries.test_input_dataframe_not_mutated)
+Verify analyze_sales.py does not mutate the input sales DataFrame. ... ok
+test_odd_group_size_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_odd_group_size_median_boundary)
+Verify 3-record odd group size: median=200.0 != mean=400.0 != sum=1200. ... ok
+test_ordinary_multi_group_and_sparse_pivot_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_ordinary_multi_group_and_sparse_pivot_boundary)
+Verify 4-record multi-group summary, frequencies, and NaN pivot cell. ... ok
+test_smallest_single_record_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_smallest_single_record_boundary)
+Verify 1-record boundary: count=1, median=100, chart shape=(1, 1). ... ok
+test_two_record_adjacent_even_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_two_record_adjacent_even_median_boundary)
+Verify 2-record adjacent boundary in one group (even median=200.0). ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.210s
+
+OK
+Summary: discovered=6, run=6, passed=6, failed=0, errors=0, skipped=0, exit_code=0
+--- STDERR ---
