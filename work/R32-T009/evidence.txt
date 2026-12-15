@@ -1,0 +1,89 @@
+R32-T009 Execution Evidence
+===========================
+
+Environment & Versions:
+Python: 3.14.5 | Git: 2.54.0 (Apple Git-157) | numpy: 2.5.4 | Ruff: 0.14.1
+Branch: R32-T009 | Baseline commit: 645c7ec99e39eb13f81993a70b200ed22c9b6df3
+
+Reproducible Commands:
+python3 work/R32-T009/check.py
+python3 -m unittest discover -s numpy-tutorial -p "test_complexity.py" -v
+ruff check numpy-tutorial/test_complexity.py work/R32-T009/check.py
+ruff format --check numpy-tutorial/test_complexity.py work/R32-T009/check.py
+python3 .github/workflows/dircheck.py
+
+Baseline (before README.md edit): Ran 2 tests in 0.000s (OK)
+Final (after README.md edit): Ran 2 tests in 0.000s (OK, passed=2, skipped=0) + 15 scaling measurements
+
+15 Scaling Measurements (time.perf_counter_ns, seed=32009):
+size=10000 seed=32009 rep=1 expected=-7433 actual=-7433 elapsed_ns=4042
+size=10000 seed=32009 rep=2 expected=-940 actual=-940 elapsed_ns=3833
+size=10000 seed=32009 rep=3 expected=1156 actual=1156 elapsed_ns=9250
+size=10000 seed=32009 rep=4 expected=982 actual=982 elapsed_ns=4166
+size=10000 seed=32009 rep=5 expected=1356 actual=1356 elapsed_ns=2375
+size=100000 seed=32009 rep=1 expected=-32587 actual=-32587 elapsed_ns=15583
+size=100000 seed=32009 rep=2 expected=24622 actual=24622 elapsed_ns=19875
+size=100000 seed=32009 rep=3 expected=39804 actual=39804 elapsed_ns=15167
+size=100000 seed=32009 rep=4 expected=-2449 actual=-2449 elapsed_ns=17041
+size=100000 seed=32009 rep=5 expected=10854 actual=10854 elapsed_ns=19209
+size=1000000 seed=32009 rep=1 expected=39333 actual=39333 elapsed_ns=104708
+size=1000000 seed=32009 rep=2 expected=43277 actual=43277 elapsed_ns=104667
+size=1000000 seed=32009 rep=3 expected=-32973 actual=-32973 elapsed_ns=105875
+size=1000000 seed=32009 rep=4 expected=67720 actual=67720 elapsed_ns=155958
+size=1000000 seed=32009 rep=5 expected=-27244 actual=-27244 elapsed_ns=106458
+
+Per-Size Summary:
+size=10000 reps=5 median_ns=4042 min_ns=2375 max_ns=9250
+size=100000 reps=5 median_ns=17041 min_ns=15167 max_ns=19875
+size=1000000 reps=5 median_ns=105875 min_ns=104667 max_ns=155958
+
+Failure-Propagation (isolated temporary copies, all exit code 1):
+- 1_wrong_calc: exit=1
+- 2_wrong_bench_result: exit=1
+- 3_mutated_input: exit=1
+- 4_missing_tests: exit=1
+- 5_zero_tests: exit=1
+- 6_skipped_mandatory: exit=1
+- 7_missing_bench_reps: exit=1
+- 8_missing_numpy: exit=1
+- 9_repetitions_1: exit=1
+- 10_single_size: exit=1
+
+Ruff check & format --check: exit code 0
+Inherited dircheck.py: exit code 0 (reports pre-existing work/ folder notice)
+
+Clean Temporary Virtualenv Verification:
+Command: python3 -m pip install -r work/R32-T009/requirements.txt && python3 work/R32-T009/check.py
+Exit code: 0
+--- STDOUT ---
+MEASUREMENT size=10000 seed=32009 rep=1 expected=-7433 actual=-7433 elapsed_ns=2583
+MEASUREMENT size=10000 seed=32009 rep=2 expected=-940 actual=-940 elapsed_ns=2375
+MEASUREMENT size=10000 seed=32009 rep=3 expected=1156 actual=1156 elapsed_ns=2375
+MEASUREMENT size=10000 seed=32009 rep=4 expected=982 actual=982 elapsed_ns=6167
+MEASUREMENT size=10000 seed=32009 rep=5 expected=1356 actual=1356 elapsed_ns=3042
+MEASUREMENT size=100000 seed=32009 rep=1 expected=-32587 actual=-32587 elapsed_ns=9917
+MEASUREMENT size=100000 seed=32009 rep=2 expected=24622 actual=24622 elapsed_ns=14042
+MEASUREMENT size=100000 seed=32009 rep=3 expected=39804 actual=39804 elapsed_ns=10834
+MEASUREMENT size=100000 seed=32009 rep=4 expected=-2449 actual=-2449 elapsed_ns=10375
+MEASUREMENT size=100000 seed=32009 rep=5 expected=10854 actual=10854 elapsed_ns=11292
+MEASUREMENT size=1000000 seed=32009 rep=1 expected=39333 actual=39333 elapsed_ns=99583
+MEASUREMENT size=1000000 seed=32009 rep=2 expected=43277 actual=43277 elapsed_ns=98292
+MEASUREMENT size=1000000 seed=32009 rep=3 expected=-32973 actual=-32973 elapsed_ns=98500
+MEASUREMENT size=1000000 seed=32009 rep=4 expected=67720 actual=67720 elapsed_ns=98125
+MEASUREMENT size=1000000 seed=32009 rep=5 expected=-27244 actual=-27244 elapsed_ns=92667
+BENCH size=10000 reps=5 median_ns=2583 min_ns=2375 max_ns=6167
+BENCH size=100000 reps=5 median_ns=10834 min_ns=9917 max_ns=14042
+BENCH size=1000000 reps=5 median_ns=98292 min_ns=92667 max_ns=99583
+PASS: Executed 3 unittest method(s) (passed=3, skipped=0) and 15 scaling measurement(s).
+--- STDERR ---
+test_explicit_int64_fixtures (test_complexity.TestNumpySumComplexity.test_explicit_int64_fixtures)
+Verify exact scalar results, np.int64 dtype, and unchanged inputs. ... ok
+test_generated_int64_against_builtin_sum (test_complexity.TestNumpySumComplexity.test_generated_int64_against_builtin_sum)
+Compare np.sum against Python built-in sum over bounded int64 values. ... ok
+test_readme_documented_example (test_complexity.TestNumpySumComplexity.test_readme_documented_example)
+Execute the actual doctest example from numpy-tutorial/README.md. ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK
